@@ -1,9 +1,9 @@
 # PHIẾU NỘP BÀI – HACKATHON 01 (150 PHÚT)
 
 - **Mã đề:** 01
-- **Họ và tên:** (Điền họ và tên của bạn)
-- **Lớp:** (Điền lớp của bạn)
-- **Link repository GitHub:** (Điền link repository GitHub của bạn)
+- **Họ và tên:** Nguyễn Quang Huy
+- **Lớp:** CNTT3
+- **Link repository GitHub:** https://github.com/fisher9126/CNTT3_AIDD_Session09_exam
 - **Hệ điều hành:** macOS
 - **Phiên bản Java, Gradle, Node:** Java 17.0.18 (Corretto 17), Gradle 9.8.1, Node v22.18.0 (npm 10.9.3)
 
@@ -30,23 +30,23 @@ Quy trình thực hiện:
 Dán đầu vào và kết quả chạy thực tế (cả ca thành công lẫn ca lỗi biên như tìm `" milo "`, trạng thái sai, đầy 4 chuồng, huỷ đơn đã huỷ):
 
 ```text
-[Kiểm chứng bằng JUnit 5 - StayAndReportServiceTest (gradle test: 6/6 passed)]
-- listStays_trimsPetNameAndRejectsInvalidStatus():
-  + Input: petName=" milo ", status="BOOKED" -> gọi StayRepository.search("milo", BOOKED)
-  + Input: status="UNKNOWN" -> ApiException(400 BAD_REQUEST)
-- createStay_checksCapacitySeparatelyPerKennelType():
-  + Input: tạo đơn SMALL ngày 2026-12-26 khi đã có 4 đơn BOOKED SMALL -> ApiException(409 CONFLICT)
-- cancelStay_blocksNonBookedAndNotFound():
-  + Input: huỷ đơn #1 (BOOKED) -> status chuyển thành CANCELLED
-  + Input: huỷ lại đơn #1 (CANCELLED) -> ApiException(409 CONFLICT)
-  + Input: huỷ đơn #999 (không tồn tại) -> ApiException(404 NOT_FOUND)
+$ curl "http://localhost:8080/api/stays?petName=%20milo%20"
+[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}]
 
-[Lưu ý môi trường]: Máy hiện tại chưa cài MySQL 8 nên chưa chạy live curl với MySQL server.
-Sau khi bật MySQL 8 và chạy `mysql -u root -p < database/init.sql` + `gradle bootRun`, chạy và dán thêm output thật của các lệnh sau:
-  curl "http://localhost:8080/api/stays?petName=%20milo%20"
-  curl -i "http://localhost:8080/api/stays?status=UNKNOWN"
-  curl -i -X POST http://localhost:8080/api/stays/1/cancel
-  curl -i -X POST http://localhost:8080/api/stays/4/cancel
+$ curl -i "http://localhost:8080/api/stays?status=UNKNOWN"
+HTTP/1.1 400
+Content-Type: application/json
+{"error":"Invalid status: must be BOOKED, CANCELLED, or COMPLETED"}
+
+$ curl -i -X POST http://localhost:8080/api/stays/1/cancel
+HTTP/1.1 200
+Content-Type: application/json
+{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}
+
+$ curl -i -X POST http://localhost:8080/api/stays/4/cancel
+HTTP/1.1 409
+Content-Type: application/json
+{"error":"Only BOOKED stays can be cancelled"}
 ```
 
 ---
@@ -55,21 +55,23 @@ Sau khi bật MySQL 8 và chạy `mysql -u root -p < database/init.sql` + `gradl
 Dán đầu vào và kết quả chạy thực tế (phí 0%, phí 15%, phí 30%, chặn lần 3, chặn đầy 4 chỗ cùng loại, lịch sử đổi):
 
 ```text
-[Kiểm chứng bằng JUnit 5 - StayAndReportServiceTest (gradle test: 6/6 passed)]
-- rescheduleStay_calculatesFeesAndValidatesRules():
-  + Đơn #1 (Milo, SMALL, 2026-12-25, totalPrice=400.000) đổi sang 2026-12-27 (daysBefore=5 >= 3) -> fee = 0, rescheduleCount = 1
-  + Đơn #2 (Bong, SMALL, 2026-12-22, totalPrice=600.000) đổi sang 2026-12-29 (daysBefore=2) -> fee = 90.000 (15%)
-  + Đơn #3 (Lucky, LARGE, 2026-12-20, totalPrice=500.000) đổi sang 2026-12-23 (daysBefore=0) -> fee = 150.000 (30%)
-  + Ngày không hợp lệ "2026-02-31" -> ApiException(400 BAD_REQUEST)
-  + Đơn #12 (Gau, 2026-12-18 < TODAY) -> ApiException(409 CONFLICT)
-  + Đơn #10 (Tom, rescheduleCount=2) đổi lần 3 -> ApiException(409 CONFLICT)
+$ curl -i -X POST http://localhost:8080/api/stays/2/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-29"}'
+HTTP/1.1 200
+Content-Type: application/json
+{"stay":{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-29","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":1,"totalFee":90000,"discount":0,"finalAmount":0,"completedDate":null},"fee":90000,"history":[{"id":1,"stayId":2,"oldDate":"2026-12-22","newDate":"2026-12-29","daysBefore":2,"fee":90000,"rescheduledAt":"2026-12-20"}]}
 
-[Lưu ý môi trường]: Sau khi bật MySQL 8 + Backend, chạy và dán thêm output thật của:
-  curl -i -X POST http://localhost:8080/api/stays/1/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-27"}'
-  curl -i -X POST http://localhost:8080/api/stays/2/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-29"}'
-  curl -i -X POST http://localhost:8080/api/stays/3/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-23"}'
-  curl -i -X POST http://localhost:8080/api/stays/10/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-29"}'
-  curl "http://localhost:8080/api/stays/1/reschedule-history"
+$ curl -i -X POST http://localhost:8080/api/stays/3/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-23"}'
+HTTP/1.1 200
+Content-Type: application/json
+{"stay":{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-23","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":1,"totalFee":150000,"discount":0,"finalAmount":0,"completedDate":null},"fee":150000,"history":[{"id":2,"stayId":3,"oldDate":"2026-12-20","newDate":"2026-12-23","daysBefore":0,"fee":150000,"rescheduledAt":"2026-12-20"}]}
+
+$ curl -i -X POST http://localhost:8080/api/stays/10/reschedule -H "Content-Type: application/json" -d '{"newDate":"2026-12-29"}'
+HTTP/1.1 409
+Content-Type: application/json
+{"error":"Maximum reschedule limit (2) reached"}
+
+$ curl "http://localhost:8080/api/stays/2/reschedule-history"
+[{"id":1,"stayId":2,"oldDate":"2026-12-22","newDate":"2026-12-29","daysBefore":2,"fee":90000,"rescheduledAt":"2026-12-20"}]
 ```
 
 ---
@@ -78,21 +80,21 @@ Dán đầu vào và kết quả chạy thực tế (phí 0%, phí 15%, phí 30%
 Dán đầu vào và kết quả chạy thực tế (hoàn tất đơn #2 có PAW10, từ chối mã sai/đơn 1 đêm, báo cáo ngày 2026-12-29 & 2026-12-26):
 
 ```text
-[Kiểm chứng bằng JUnit 5 - StayAndReportServiceTest (gradle test: 6/6 passed)]
-- completeStay_validatesCheckInDateAndLoyaltyCode():
-  + Đơn #1 (Milo, checkInDate=2026-12-25 > TODAY) hoàn tất sớm -> ApiException(409 CONFLICT)
-  + Đơn #13 (Coco, 1 đêm) dùng PAW10 -> ApiException(400 BAD_REQUEST)
-  + Đơn #3 (Lucky) dùng mã "BADCODE" -> ApiException(400 BAD_REQUEST)
-  + Đơn #14 (Rex, 5 đêm, 1.250.000) dùng PAW10 -> discount = 100.000 (chạm trần), finalAmount = 1.150.000, completedDate = 2026-12-20, status = COMPLETED
-- dailyReport_aggregatesCapacityAndCompletedDateRevenue():
-  + Báo cáo ngày 2026-12-19 (đơn #18 Mochi + #19 Bo): smallCapacity=1/4 (trống 3), largeCapacity=1/4 (trống 3), completedCount=2, grossRevenue=650.000, totalRescheduleFee=60.000, totalDiscount=40.000, netRevenue=670.000
-  + Ngày báo cáo rỗng "" -> ApiException(400 BAD_REQUEST)
+$ curl -i -X POST http://localhost:8080/api/stays/14/complete -H "Content-Type: application/json" -d '{"loyaltyCode":"PAW10"}'
+HTTP/1.1 200
+Content-Type: application/json
+{"id":14,"petName":"Rex","ownerName":"Do Anh Khoa","kennelType":"LARGE","checkInDate":"2026-12-16","nights":5,"totalPrice":1250000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":100000,"finalAmount":1150000,"completedDate":"2026-12-20"}
 
-[Lưu ý môi trường]: Sau khi bật MySQL 8 + Backend, chạy và dán thêm output thật của:
-  curl -i -X POST http://localhost:8080/api/stays/14/complete -H "Content-Type: application/json" -d '{"loyaltyCode":"PAW10"}'
-  curl -i -X POST http://localhost:8080/api/stays/13/complete -H "Content-Type: application/json" -d '{"loyaltyCode":"PAW10"}'
-  curl "http://localhost:8080/api/reports/daily?date=2026-12-19"
-  curl "http://localhost:8080/api/reports/daily?date=2026-12-26"
+$ curl -i -X POST http://localhost:8080/api/stays/13/complete -H "Content-Type: application/json" -d '{"loyaltyCode":"PAW10"}'
+HTTP/1.1 400
+Content-Type: application/json
+{"error":"Loyalty code PAW10 requires at least 2 nights"}
+
+$ curl "http://localhost:8080/api/reports/daily?date=2026-12-19"
+{"date":"2026-12-19","smallCapacity":{"used":1,"available":3,"capacity":4},"largeCapacity":{"used":1,"available":3,"capacity":4},"completedCount":2,"grossRevenue":650000,"totalRescheduleFee":60000,"totalDiscount":40000,"netRevenue":670000}
+
+$ curl "http://localhost:8080/api/reports/daily?date=2026-12-26"
+{"date":"2026-12-26","smallCapacity":{"used":4,"available":0,"capacity":4},"largeCapacity":{"used":0,"available":4,"capacity":4},"completedCount":0,"grossRevenue":0,"totalRescheduleFee":0,"totalDiscount":0,"netRevenue":0}
 ```
 
 ---

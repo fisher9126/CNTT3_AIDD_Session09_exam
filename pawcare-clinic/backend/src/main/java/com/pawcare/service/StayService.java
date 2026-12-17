@@ -141,6 +141,11 @@ public class StayService {
     if (stay.getStatus() != StayStatus.BOOKED) {
       throw new ApiException(HttpStatus.CONFLICT, "Only BOOKED stays can be completed");
     }
+    if (stay.getCheckInDate().isAfter(today)) {
+      throw new ApiException(
+          HttpStatus.CONFLICT,
+          "Cannot complete a stay before its checkInDate (" + stay.getCheckInDate() + ")");
+    }
 
     int discount = 0;
     String rawCode = req == null ? null : req.loyaltyCode();
@@ -160,6 +165,7 @@ public class StayService {
     int finalAmount = stay.getTotalPrice() + stay.getTotalFee() - discount;
     stay.setDiscount(discount);
     stay.setFinalAmount(finalAmount);
+    stay.setCompletedDate(today);
     stay.setStatus(StayStatus.COMPLETED);
     return stayRepository.save(stay);
   }

@@ -278,7 +278,9 @@ export default function App() {
                   <td>{stay.rescheduleCount || 0}</td>
                   <td>
                     {stay.status === "COMPLETED"
-                      ? `-${formatVnd(stay.discount || 0)} / ${formatVnd(stay.finalAmount || 0)}`
+                      ? `-${formatVnd(stay.discount || 0)} / ${formatVnd(stay.finalAmount || 0)}${
+                          stay.completedDate ? ` (${stay.completedDate})` : ""
+                        }`
                       : "-"}
                   </td>
                   <td>

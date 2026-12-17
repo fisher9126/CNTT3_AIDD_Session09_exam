@@ -16,7 +16,8 @@ CREATE TABLE stays (
   reschedule_count INT NOT NULL DEFAULT 0,
   total_fee INT NOT NULL DEFAULT 0,
   discount INT NOT NULL DEFAULT 0,
-  final_amount INT NOT NULL DEFAULT 0
+  final_amount INT NOT NULL DEFAULT 0,
+  completed_date DATE NULL
 );
 
 CREATE TABLE reschedule_logs (
@@ -31,13 +32,26 @@ CREATE TABLE reschedule_logs (
 );
 
 -- Default system date (PAWCARE_TODAY): 2026-12-20
-INSERT INTO stays (pet_name, owner_name, kennel_type, check_in_date, nights, total_price, status, reschedule_count, total_fee, discount, final_amount) VALUES
-  ('Milo',  'Nguyen Minh Anh', 'SMALL', '2026-12-25', 2, 400000, 'BOOKED',    0, 0, 0, 0),
-  ('Bong',  'Tran Quoc Bao',   'SMALL', '2026-12-22', 3, 600000, 'BOOKED',    0, 0, 0, 0),
-  ('Lucky', 'Le Thu Ha',       'LARGE', '2026-12-20', 2, 500000, 'BOOKED',    0, 0, 0, 0),
-  ('Kiki',  'Pham Gia Huy',    'SMALL', '2026-12-28', 1, 200000, 'CANCELLED', 0, 0, 0, 0),
-  ('Max',   'Do Hai Nam',      'LARGE', '2026-12-15', 2, 500000, 'COMPLETED', 0, 0, 0, 500000),
-  ('Su',    'Vo Lan Chi',      'SMALL', '2026-12-26', 1, 200000, 'BOOKED',    0, 0, 0, 0),
-  ('Bi',    'Hoang Duc Anh',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED',    0, 0, 0, 0),
-  ('Na',    'Bui Thanh Mai',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED',    0, 0, 0, 0),
-  ('Xoai',  'Dang Quang Vinh', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED',    0, 0, 0, 0);
+INSERT INTO stays (pet_name, owner_name, kennel_type, check_in_date, nights, total_price, status, reschedule_count, total_fee, discount, final_amount, completed_date) VALUES
+  ('Milo',  'Nguyen Minh Anh', 'SMALL', '2026-12-25', 2, 400000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Bong',  'Tran Quoc Bao',   'SMALL', '2026-12-22', 3, 600000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Lucky', 'Le Thu Ha',       'LARGE', '2026-12-20', 2, 500000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Kiki',  'Pham Gia Huy',    'SMALL', '2026-12-28', 1, 200000,  'CANCELLED', 0, 0,     0,     0,      NULL),
+  ('Max',   'Do Hai Nam',      'LARGE', '2026-12-15', 2, 500000,  'COMPLETED', 0, 0,     0,     500000, '2026-12-17'),
+  ('Su',    'Vo Lan Chi',      'SMALL', '2026-12-26', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Bi',    'Hoang Duc Anh',   'SMALL', '2026-12-26', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Na',    'Bui Thanh Mai',   'SMALL', '2026-12-26', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Xoai',  'Dang Quang Vinh', 'SMALL', '2026-12-26', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Tom',   'Nguyen Hoang Long', 'SMALL', '2026-12-24', 2, 400000, 'BOOKED',   2, 60000, 0,     0,      NULL),
+  ('Mun',   'Tran Thao Vy',    'SMALL', '2026-12-23', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Gau',   'Le Minh Tuan',    'LARGE', '2026-12-18', 3, 750000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Coco',  'Pham Ngoc Linh',  'SMALL', '2026-12-18', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Rex',   'Do Anh Khoa',     'LARGE', '2026-12-16', 5, 1250000, 'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Lu',    'Vo Minh Thu',     'SMALL', '2026-12-21', 2, 400000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Pi',    'Hoang Gia Bao',   'SMALL', '2026-12-17', 2, 400000,  'BOOKED',    1, 60000, 0,     0,      NULL),
+  ('Ben',   'Bui Duc Minh',    'SMALL', '2026-12-30', 1, 200000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Mochi', 'Dang Khanh Huyen', 'SMALL', '2026-12-17', 2, 400000, 'COMPLETED', 1, 60000, 40000, 420000, '2026-12-19'),
+  ('Bo',    'Nguyen Tuan Kiet', 'LARGE', '2026-12-18', 1, 250000, 'COMPLETED', 0, 0,     0,     250000, '2026-12-19'),
+  ('Nhim',  'Tran Bao Ngoc',   'LARGE', '2026-12-18', 2, 500000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Kem',   'Le Phuong Anh',   'SMALL', '2026-12-19', 2, 400000,  'BOOKED',    0, 0,     0,     0,      NULL),
+  ('Sam',   'Pham Quoc Dat',   'LARGE', '2026-12-19', 2, 500000,  'BOOKED',    0, 0,     0,     0,      NULL);

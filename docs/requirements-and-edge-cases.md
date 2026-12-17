@@ -6,13 +6,17 @@
   - `SMALL`: 200,000 VND / night
   - `LARGE`: 250,000 VND / night
 - Capacity limit: **max 4 `BOOKED` stays per `checkInDate` per `kennelType`** (`SMALL` and `LARGE` counted independently).
-- Initial sample data (`database/init.sql`): 9 stays (#1–#9), notably:
+- Initial sample data (`database/init.sql`): 22 stays (#1–#22), notably:
   - `#1` Milo (`SMALL`, `2026-12-25`, 2 nights, 400,000, `BOOKED`)
   - `#2` Bong (`SMALL`, `2026-12-22`, 3 nights, 600,000, `BOOKED`)
   - `#3` Lucky (`LARGE`, `2026-12-20`, 2 nights, 500,000, `BOOKED`)
   - `#4` Kiki (`SMALL`, `2026-12-28`, 1 night, 200,000, `CANCELLED`)
-  - `#5` Max (`LARGE`, `2026-12-15`, 2 nights, 500,000, `COMPLETED`)
+  - `#5` Max (`LARGE`, `2026-12-15`, 2 nights, 500,000, `COMPLETED`, `completed_date = 2026-12-17`)
   - `#6`–`#9`: 4 `SMALL` `BOOKED` stays on `2026-12-26` (full `SMALL` capacity on `2026-12-26`).
+  - `#10` Tom (`SMALL`, `2026-12-24`, 2 nights, 400,000, `BOOKED`, `reschedule_count = 2`, `total_fee = 60000`)
+  - `#16` Pi (`SMALL`, `2026-12-17`, 2 nights, 400,000, `BOOKED`, `reschedule_count = 1`, `total_fee = 60000`)
+  - `#18` Mochi (`SMALL`, `2026-12-17`, 2 nights, 400,000, `COMPLETED`, `completed_date = 2026-12-19`, `total_fee = 60000`, `discount = 40000`, `final_amount = 420000`)
+  - `#19` Bo (`LARGE`, `2026-12-18`, 1 night, 250,000, `COMPLETED`, `completed_date = 2026-12-19`, `final_amount = 250000`)
 
 ## Problem 1: Core Stay Management
 - **List & Filter (`GET /api/stays?petName=&status=`):**
@@ -50,18 +54,19 @@
 - **Complete Stay (`POST /api/stays/{id}/complete`):**
   - Not found → `404`.
   - Status != `BOOKED` → `409`.
+  - Check-in date not reached yet (`checkInDate > TODAY`) → `409`.
   - `loyaltyCode` (optional, trimmed):
     - Null/blank → `discount = 0`.
     - `"PAW10"`: requires `nights >= 2`, otherwise `400`. `discount = min(100_000, Math.round(totalPrice * 0.10))`.
     - Any other code → `400`.
-  - `finalAmount = totalPrice + totalFee - discount`, `status = COMPLETED`. Persisted in MySQL, returns `200`.
+  - `finalAmount = totalPrice + totalFee - discount`, `status = COMPLETED`, `completedDate = TODAY`. Persisted in MySQL, returns `200`.
   - Once `COMPLETED`, cancel and reschedule both return `409`.
 - **Daily Report (`GET /api/reports/daily?date=YYYY-MM-DD`):**
   - Missing/blank or invalid strict `YYYY-MM-DD` → `400`.
-  - Capacity for `date` (`BOOKED` stays):
+  - Capacity for `date` (`BOOKED` stays with `checkInDate == date`):
     - `SMALL`: `used`, `available = max(0, 4 - used)`, `capacity = 4`
     - `LARGE`: `used`, `available = max(0, 4 - used)`, `capacity = 4`
-  - Revenue for `date` (`COMPLETED` stays with `checkInDate == date`):
+  - Revenue for `date` (`COMPLETED` stays with `completedDate == date`):
     - `completedCount`
     - `grossRevenue` (sum of `totalPrice`)
     - `totalRescheduleFee` (sum of `totalFee`)

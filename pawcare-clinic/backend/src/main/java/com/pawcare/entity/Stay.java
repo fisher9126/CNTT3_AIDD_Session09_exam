@@ -53,6 +53,9 @@ public class Stay {
   @Column(name = "final_amount", nullable = false)
   private int finalAmount = 0;
 
+  @Column(name = "completed_date")
+  private LocalDate completedDate;
+
   public Long getId() {
     return id;
   }
@@ -147,5 +150,13 @@ public class Stay {
 
   public void setFinalAmount(int finalAmount) {
     this.finalAmount = finalAmount;
+  }
+
+  public LocalDate getCompletedDate() {
+    return completedDate;
+  }
+
+  public void setCompletedDate(LocalDate completedDate) {
+    this.completedDate = completedDate;
   }
 }

@@ -34,7 +34,7 @@ public class ReportService {
     KennelCapacity largeCapacity = new KennelCapacity(largeUsed, Math.max(0, cap - largeUsed), cap);
 
     List<Stay> completedStays =
-        stayRepository.findByCheckInDateAndStatusOrderByIdAsc(date, StayStatus.COMPLETED);
+        stayRepository.findByCompletedDateAndStatusOrderByIdAsc(date, StayStatus.COMPLETED);
 
     long grossRevenue = 0;
     long totalRescheduleFee = 0;
